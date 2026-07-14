@@ -1,0 +1,375 @@
+:root {
+    --primary-bg: #0d1425;
+    --sidebar-bg: #090e1c;
+    --card-bg: rgba(18, 28, 48, 0.7);
+    --card-border: #2a3b5c;
+    --gold-primary: #d4af37;
+    --gold-light: #f3e5ab;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent-glow: rgba(212, 175, 55, 0.2);
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --info: #3b82f6;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    color: var(--text-main);
+    -webkit-font-smoothing: antialiased;
+    background: url('https://images.unsplash.com/photo-1497215728101-856f4ea42174?q=80&w=2070&auto=format&fit=crop') no-repeat center center fixed;
+    background-size: cover;
+}
+
+/* Dark overlay over the background image */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(13, 20, 37, 0.85); /* Deep navy overlay */
+    z-index: -1;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Inter', sans-serif;
+    letter-spacing: -0.02em;
+    color: var(--text-main);
+}
+
+/* Buttons */
+.btn-primary {
+    background: linear-gradient(135deg, var(--gold-primary), #b08d24);
+    border: none;
+    color: #000 !important;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 15px var(--accent-glow);
+}
+.btn-primary:hover, .btn-primary:focus {
+    background: linear-gradient(135deg, var(--gold-light), var(--gold-primary));
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+}
+
+/* Base Cards (Glassmorphism) */
+.card {
+    background: var(--card-bg) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--card-border) !important;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+/* Dashboard Summary Cards */
+.dashboard-card {
+    background: linear-gradient(145deg, rgba(28, 43, 75, 0.8), rgba(13, 20, 37, 0.9)) !important;
+    border: 1px solid #3c517a !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 0 20px rgba(255,255,255,0.03);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+}
+.dashboard-card:hover {
+    transform: translateY(-5px);
+}
+.dashboard-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+}
+/* Gold Gradient Text for Icons in Dashboard */
+.icon-box {
+    background: linear-gradient(135deg, var(--gold-light), var(--gold-primary)) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent;
+    font-size: 3rem !important;
+    background-color: transparent !important;
+    width: auto;
+    height: auto;
+}
+
+/* Sidebar */
+.sidebar {
+    background-color: var(--sidebar-bg) !important;
+    border-right: 1px solid var(--card-border) !important;
+    width: 200px;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+}
+.sidebar-header {
+    border-bottom: 1px solid var(--card-border) !important;
+}
+.sidebar-header .text-primary {
+    color: var(--gold-primary) !important;
+    text-shadow: 0 0 10px var(--accent-glow);
+}
+.sidebar-footer {
+    border-top: 1px solid var(--card-border) !important;
+}
+.nav-link.nav-btn {
+    color: var(--text-muted) !important;
+    font-weight: 500;
+    font-size: 0.85rem;
+    padding: 0.6rem 1rem !important;
+    transition: all 0.3s ease;
+    border-radius: 12px;
+}
+.nav-link.nav-btn:hover {
+    background: rgba(255,255,255,0.05) !important;
+    color: var(--gold-light) !important;
+}
+.nav-link.nav-btn.active {
+    background: transparent !important;
+    color: var(--gold-primary) !important;
+    border: 1px solid var(--gold-primary);
+    box-shadow: 0 0 15px var(--accent-glow) inset;
+}
+
+/* Top Header */
+.top-header {
+    border-radius: 16px;
+    background: var(--card-bg) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--card-border) !important;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+.search-wrapper input {
+    background: rgba(0,0,0,0.3) !important;
+    border: 1px solid var(--card-border) !important;
+    color: var(--text-main) !important;
+}
+.search-wrapper input::placeholder {
+    color: var(--text-muted);
+}
+.search-wrapper input:focus {
+    border-color: var(--gold-primary) !important;
+    box-shadow: 0 0 10px var(--accent-glow) !important;
+}
+
+/* Table Styling */
+.table-card {
+    background: var(--card-bg) !important;
+}
+.table {
+    color: var(--text-main) !important;
+    margin-bottom: 0;
+}
+.table th {
+    background: rgba(255,255,255,0.03) !important;
+    color: var(--text-muted) !important;
+    border-bottom: 2px solid var(--card-border) !important;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+    padding: 0.6rem 0.5rem;
+}
+.table td {
+    padding: 0.6rem 0.5rem;
+    vertical-align: middle;
+    border-bottom: 1px solid rgba(255,255,255,0.05) !important;
+    background: transparent !important;
+    color: var(--text-main) !important;
+}
+.table tbody tr {
+    transition: background-color 0.2s ease;
+}
+.table tbody tr:hover td {
+    background-color: rgba(255,255,255,0.05) !important;
+}
+
+/* Status Badges */
+.badge {
+    padding: 0.5em 1em;
+    border-radius: 20px; /* Pill shape */
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+.badge-shipped { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border-color: #3b82f6; }
+.badge-delivered { background: rgba(16, 185, 129, 0.2); color: #34d399; border-color: #10b981; }
+.badge-processing { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border-color: #f59e0b; }
+.badge-cancelled { background: rgba(239, 68, 68, 0.2); color: #f87171; border-color: #ef4444; }
+
+/* Action Buttons in Table */
+.btn-action {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    color: var(--text-muted);
+    background: transparent;
+    border: 1px solid transparent;
+}
+.btn-action:hover {
+    background-color: rgba(255,255,255,0.1);
+    color: var(--gold-primary);
+}
+.btn-action.delete:hover {
+    color: var(--danger);
+    background-color: rgba(239, 68, 68, 0.1);
+}
+
+/* Modals & Forms */
+.modal-content {
+    background-color: #0d1425 !important;
+    border: 1px solid var(--card-border) !important;
+    box-shadow: 0 0 30px rgba(0,0,0,0.8);
+}
+.modal-header, .modal-footer {
+    border-color: var(--card-border) !important;
+}
+.form-control, .form-select, .input-group-text {
+    background-color: rgba(0,0,0,0.3) !important;
+    border: 1px solid var(--card-border) !important;
+    color: var(--text-main) !important;
+}
+.form-control:focus, .form-select:focus {
+    border-color: var(--gold-primary) !important;
+    box-shadow: 0 0 0 3px var(--accent-glow) !important;
+}
+.btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* Text Utility Overrides */
+.text-dark { color: var(--text-main) !important; }
+.text-muted { color: var(--text-muted) !important; }
+.bg-white, .bg-light { background: transparent !important; }
+.border-bottom { border-color: var(--card-border) !important; }
+
+/* Logout Button */
+.btn-logout {
+    border: 1px solid var(--gold-primary);
+    color: var(--gold-primary);
+    background: transparent;
+    border-radius: 12px;
+}
+.btn-logout:hover {
+    background: var(--accent-glow);
+    color: var(--gold-light);
+}
+
+/* Hide old theme toggle */
+#themeToggleBtn {
+    display: none !important;
+}
+
+/* --- Print Styles (Invoice) --- */
+@media screen {
+    #invoicePrintArea {
+        display: none !important;
+    }
+}
+
+@media print {
+    body::before,
+    .d-flex {
+        display: none !important; /* Hide dashboard UI */
+    }
+    
+    body {
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    #invoicePrintArea, #invoicePrintArea * {
+        display: block !important;
+        visibility: visible !important;
+        color: #000 !important;
+    }
+
+    #invoicePrintArea {
+        width: 100%;
+        padding: 20px;
+        background: #fff !important;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .invoice-header {
+        border-bottom: 2px solid #000 !important;
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+    }
+
+    .invoice-title {
+        font-size: 24px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+    }
+
+    .invoice-details {
+        margin-bottom: 30px;
+    }
+
+    .invoice-details div {
+        margin-bottom: 5px;
+    }
+
+    .invoice-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        margin-bottom: 30px;
+        display: table !important;
+    }
+
+    .invoice-table thead {
+        display: table-header-group !important;
+    }
+
+    .invoice-table tbody {
+        display: table-row-group !important;
+    }
+
+    .invoice-table tr {
+        display: table-row !important;
+    }
+
+    .invoice-table th,
+    .invoice-table td {
+        border: 1px solid #000 !important;
+        padding: 12px;
+        text-align: left;
+        display: table-cell !important;
+    }
+
+    .invoice-table th {
+        background-color: #f8f9fa !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-weight: bold;
+    }
+
+    .invoice-total {
+        text-align: right;
+        font-size: 18px;
+        font-weight: bold;
+    }
+
+    .invoice-footer {
+        margin-top: 50px;
+        text-align: center;
+        font-size: 14px;
+        color: #000 !important;
+        border-top: 1px solid #000 !important;
+        padding-top: 20px;
+    }
+}

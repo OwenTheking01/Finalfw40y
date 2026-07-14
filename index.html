@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Management System</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    <script>
+        // Check if authenticated
+        if (sessionStorage.getItem('isAuthenticated') !== 'true') {
+            window.location.href = 'login.html';
+        }
+    </script>
+</head>
+<body data-bs-theme="dark"> 
+
+    <div class="d-flex">
+        <!-- Sidebar -->
+        <div class="sidebar border-end shadow-sm d-flex flex-column" id="sidebar">
+            <div class="sidebar-header p-4 border-bottom">
+                <a class="text-decoration-none fw-bold fs-4 d-flex align-items-center gap-2 text-primary" href="#">
+                    <i class="bi bi-box-seam"></i> 
+                    <span>StockSync</span>
+                </a>
+            </div>
+            <div class="sidebar-menu p-3 flex-grow-1">
+                <ul class="nav flex-column gap-2" id="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active rounded d-flex align-items-center gap-3 py-2 px-3 nav-btn" data-page="dashboard">
+                            <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link text-muted rounded d-flex align-items-center gap-3 py-2 px-3 nav-btn" data-page="products">
+                            <i class="bi bi-box2"></i> Products
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link text-muted rounded d-flex align-items-center gap-3 py-2 px-3 nav-btn" data-page="category">
+                            <i class="bi bi-tags"></i> Category
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a href="#" class="nav-link nav-btn d-flex align-items-center gap-3" data-page="order">
+                            <i class="bi bi-cart3"></i> Order
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a href="#" class="nav-link nav-btn d-flex align-items-center gap-3" data-page="purchase">
+                            <i class="bi bi-box-arrow-in-down"></i> Purchases
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a href="#" class="nav-link nav-btn d-flex align-items-center gap-3" data-page="user">
+                            <i class="bi bi-people"></i> User
+                        </a>
+                    </li>
+                    <li class="nav-item mt-4">
+                        <div class="text-uppercase text-secondary small fw-semibold px-3 mb-2">System</div>
+                        <a href="#" class="nav-link text-muted rounded d-flex align-items-center gap-3 py-2 px-3 nav-btn" data-page="setting">
+                            <i class="bi bi-gear"></i> Setting
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="sidebar-footer p-3 border-top">
+                <button class="btn btn-logout w-100 text-start d-flex align-items-center gap-3 py-2 px-3 fw-medium" onclick="logout()">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content flex-grow-1 p-4 overflow-auto" style="height: 100vh;">
+            <div class="container-fluid max-w-1200 p-0">
+                
+                <!-- TOP HEADER -->
+                <header class="top-header card border-0 shadow-sm mb-4">
+                    <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                        <div class="header-titles">
+                            <h4 class="mb-0 fw-bold text-dark" id="headerTitle">Dashboard</h4>
+                            <small class="text-muted" id="headerSubtitle">Overview of your store</small>
+                        </div>
+                        
+                        <div class="d-flex align-items-center gap-4">
+                            <div class="search-wrapper position-relative d-none d-md-block">
+                                <i class="bi bi-search position-absolute top-50 translate-middle-y text-muted ms-3"></i>
+                                <input type="text" class="form-control border-0 shadow-none ps-5 py-2 rounded-pill" id="globalSearchInput" placeholder="Search..." style="width: 250px;">
+                            </div>
+                            
+                            <button class="btn d-none align-items-center justify-content-center border" id="themeToggleBtn" title="Toggle Dark/Light Mode" style="width: 40px; height: 40px; border-radius: 10px;">
+                                <i class="bi bi-moon-fill fs-5 text-secondary" id="themeIcon"></i>
+                            </button>
+
+                            <div class="notification-icon position-relative cursor-pointer">
+                                <i class="bi bi-bell fs-5 text-muted"></i>
+                                <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle">
+                                    <span class="visually-hidden">New alerts</span>
+                                </span>
+                            </div>
+
+                            <div class="user-profile d-flex align-items-center gap-2 cursor-pointer border-start ps-3">
+                                <img src="https://ui-avatars.com/api/?name=Admin&background=4F46E5&color=fff" alt="User" class="rounded-circle" width="36" height="36" id="headerProfileImg">
+                                <div class="d-none d-md-block">
+                                    <div class="fw-bold text-dark text-sm" style="line-height: 1;" id="headerProfileName">Admin User</div>
+                                    <small class="text-muted" style="font-size: 0.75rem;" id="headerProfileRole">Administrator</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- DASHBOARD PAGE -->
+                <div class="page-section" id="page-dashboard">
+                    <!-- Dashboard Widgets -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-3">
+                            <div class="card dashboard-card border-0 shadow-sm h-100">
+                                <div class="card-body d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <h6 class="text-muted mb-2 fw-semibold text-uppercase" style="font-size:0.7rem;">Total Products</h6>
+                                        <h4 class="mb-0 fw-bold text-dark" id="totalProductsCount">0</h4>
+                                    </div>
+                                    <div class="icon-box bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center">
+                                        <i class="bi bi-boxes fs-5"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card dashboard-card border-0 shadow-sm h-100">
+                                <div class="card-body d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <h6 class="text-muted mb-2 fw-semibold text-uppercase" style="font-size:0.7rem;">Total Stock Value</h6>
+                                        <h4 class="mb-0 fw-bold text-success" id="totalStockValue">$0.00</h4>
+                                    </div>
+                                    <div class="icon-box bg-success-subtle text-success rounded-circle d-flex align-items-center justify-content-center">
+                                        <i class="bi bi-currency-dollar fs-5"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card dashboard-card border-0 shadow-sm h-100">
+                                <div class="card-body d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <h6 class="text-muted mb-2 fw-semibold text-uppercase" style="font-size:0.7rem;">Total Orders</h6>
+                                        <h4 class="mb-0 fw-bold text-warning" id="totalOrdersCount">0</h4>
+                                    </div>
+                                    <div class="icon-box bg-warning-subtle text-warning rounded-circle d-flex align-items-center justify-content-center">
+                                        <i class="bi bi-cart fs-5"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card dashboard-card border-0 shadow-sm h-100">
+                                <div class="card-body d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <h6 class="text-muted mb-2 fw-semibold text-uppercase" style="font-size:0.7rem;">Total Users</h6>
+                                        <h4 class="mb-0 fw-bold text-info" id="totalUsersCount">0</h4>
+                                    </div>
+                                    <div class="icon-box bg-info-subtle text-info rounded-circle d-flex align-items-center justify-content-center">
+                                        <i class="bi bi-people fs-5"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Data Sections -->
+                    <div class="row g-4">
+                        <!-- Recent Orders -->
+                        <div class="col-lg-8">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-header bg-transparent border-bottom-0 pt-4 pb-0">
+                                    <h6 class="fw-bold mb-0">Recent Orders</h6>
+                                </div>
+                                <div class="card-body p-0 mt-3">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover align-middle mb-0">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th class="ps-4">ID</th>
+                                                    <th>Customer</th>
+                                                    <th>Amount</th>
+                                                    <th class="pe-4">Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="dashboardRecentOrders">
+                                                <!-- Injected by JS -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Low Stock Alert -->
+                        <div class="col-lg-4">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-header bg-transparent border-bottom-0 pt-4 pb-0">
+                                    <h6 class="fw-bold mb-0">Low Stock Alerts</h6>
+                                </div>
+                                <div class="card-body p-3 mt-2">
+                                    <div id="dashboardLowStock">
+                                        <!-- Injected by JS -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PRODUCTS PAGE -->
+                <div class="page-section d-none" id="page-products">
+                    <!-- Action Bar -->
+                    <div class="d-flex justify-content-end align-items-center mb-3">
+                        <button class="btn btn-primary rounded-pill px-4 fw-medium shadow-sm d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#productModal" id="addBtn">
+                            <i class="bi bi-plus-lg"></i> Add Product
+                        </button>
+                    </div>
+                    <!-- Data Table -->
+                    <div class="card border-0 shadow-sm table-card">
+                        <div class="card-body p-0">
+                            <div class="table-responsive" id="productTableWrapper">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="ps-4 py-3">ID / SKU</th>
+                                            <th class="py-3">Product Info</th>
+                                            <th class="py-3">Category</th>
+                                            <th class="py-3">Price</th>
+                                            <th class="py-3">Stock Qty</th>
+                                            <th class="py-3">Status</th>
+                                            <th class="pe-4 py-3 text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="productTableBody">
+                                        <!-- Rows injected via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <!-- Empty State -->
+                            <div class="text-center py-5 d-none" id="productEmptyState">
+                                <img src="https://cdn-icons-png.flaticon.com/512/7486/7486747.png" alt="Empty" width="120" class="mb-3 opacity-50">
+                                <h5 class="fw-bold text-muted">No products found</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CATEGORY PAGE -->
+                <div class="page-section d-none" id="page-category">
+                    <div class="d-flex justify-content-end align-items-center mb-3">
+                        <button class="btn btn-primary rounded-pill px-4 fw-medium shadow-sm d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#categoryModal">
+                            <i class="bi bi-plus-lg"></i> Add Category
+                        </button>
+                    </div>
+                    <div class="card border-0 shadow-sm table-card">
+                        <div class="card-body p-0">
+                            <div class="table-responsive" id="categoryTableWrapper">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="ps-4 py-3">Category Name</th>
+                                            <th class="py-3">Description</th>
+                                            <th class="pe-4 py-3 text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="categoryTableBody"></tbody>
+                                </table>
+                            </div>
+                            <div class="text-center py-5 d-none" id="categoryEmptyState">
+                                <p class="text-muted mb-0">No categories found.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ORDER PAGE -->
+                <div class="page-section d-none" id="page-order">
+                    <div class="d-flex justify-content-end align-items-center mb-3">
+                        <button class="btn btn-primary rounded-pill px-4 fw-medium shadow-sm d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#orderModal">
+                            <i class="bi bi-plus-lg"></i> Add Order
+                        </button>
+                    </div>
+                    <div class="card border-0 shadow-sm table-card">
+                        <div class="card-body p-0">
+                            <div class="table-responsive" id="orderTableWrapper">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="ps-4 py-3">Order ID</th>
+                                            <th class="py-3">Customer</th>
+                                            <th class="py-3">Amount</th>
+                                            <th class="py-3">Status</th>
+                                            <th class="pe-4 py-3 text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="orderTableBody"></tbody>
+                                </table>
+                            </div>
+                            <div class="text-center py-5 d-none" id="orderEmptyState">
+                                <p class="text-muted mb-0">No orders found.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PURCHASE SECTION -->
+                <div id="page-purchase" class="page-section d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h2 class="fw-bold mb-1">Purchases</h2>
+                            <p class="text-muted mb-0">Manage inbound stock and supplier history</p>
+                        </div>
+                        <button class="btn btn-primary d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#purchaseModal" onclick="document.getElementById('purchaseForm').reset(); document.getElementById('purchaseId').value='';">
+                            <i class="bi bi-plus-lg"></i> Add Purchase
+                        </button>
+                    </div>
+
+                    <div class="card table-card border-0 shadow-sm">
+                        <div class="card-body p-0">
+                            <div class="table-responsive" id="purchaseTableWrapper">
+                                <table class="table table-hover align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th class="ps-4">Purchase ID</th>
+                                            <th>Date</th>
+                                            <th>Supplier</th>
+                                            <th>Total Cost</th>
+                                            <th class="text-end pe-4">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="purchaseTableBody">
+                                        <!-- Dynamic Content -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div id="purchaseEmptyState" class="text-center py-5 d-none">
+                                <div class="text-muted mb-3"><i class="bi bi-inbox fs-1"></i></div>
+                                <h5 class="fw-semibold">No purchases recorded yet</h5>
+                                <p class="text-muted mb-4">Start recording inbound stock.</p>
+                                <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#purchaseModal">Add Purchase</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- USER PAGE -->
+                <div class="page-section d-none" id="page-user">
+                    <div class="d-flex justify-content-end align-items-center mb-3">
+                        <button class="btn btn-primary rounded-pill px-4 fw-medium shadow-sm d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#userModal">
+                            <i class="bi bi-plus-lg"></i> Add User
+                        </button>
+                    </div>
+                    <div class="card border-0 shadow-sm table-card">
+                        <div class="card-body p-0">
+                            <div class="table-responsive" id="userTableWrapper">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="ps-4 py-3">Name</th>
+                                            <th class="py-3">Email</th>
+                                            <th class="py-3">Role</th>
+                                            <th class="pe-4 py-3 text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="userTableBody"></tbody>
+                                </table>
+                            </div>
+                            <div class="text-center py-5 d-none" id="userEmptyState">
+                                <p class="text-muted mb-0">No users found.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SETTING PAGE -->
+                <div class="page-section d-none" id="page-setting">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <form id="settingForm">
+                                <h5 class="mb-3 text-gold">System Settings</h5>
+                                <div class="mb-3">
+                                    <label class="form-label">Shop Name</label>
+                                    <input type="text" class="form-control shadow-none" id="settingShopName" value="StockSync">
+                                </div>
+                                <div class="mb-4">
+                                    <label class="form-label">Default Currency</label>
+                                    <select class="form-select shadow-none" id="settingCurrency">
+                                        <option value="USD">USD ($)</option>
+                                        <option value="EUR">EUR (€)</option>
+                                        <option value="KHR">KHR (៛)</option>
+                                    </select>
+                                </div>
+                                <hr class="border-secondary mb-4">
+                                <h5 class="mb-3 text-gold">Admin Profile</h5>
+                                <div class="mb-3">
+                                    <label class="form-label">Profile Picture</label>
+                                    <input type="file" class="form-control shadow-none bg-dark text-light border-secondary" id="settingProfileImage" accept="image/*">
+                                    <small class="text-muted">Max size: 2MB. Leave blank to keep current.</small>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Profile Name</label>
+                                    <input type="text" class="form-control shadow-none" id="settingAdminName" value="Admin User">
+                                </div>
+                                <div class="mb-4">
+                                    <label class="form-label">Profile Role</label>
+                                    <input type="text" class="form-control shadow-none" id="settingAdminRole" value="Administrator">
+                                </div>
+                                <button type="submit" class="btn btn-primary">Save Settings</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Product Modal -->
+    <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header border-bottom-0 pb-0 pt-4 px-4">
+                    <h5 class="modal-title fw-bold" id="productModalLabel">Add New Product</h5>
+                    <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="productForm">
+                        <input type="hidden" id="productId">
+                        <div class="mb-3">
+                            <label class="form-label fw-medium text-muted small">Product Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-lg shadow-none" id="productName" required>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium text-muted small">SKU <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control shadow-none" id="productSKU" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium text-muted small">Category <span class="text-danger">*</span></label>
+                                <select class="form-select shadow-none" id="productCategory" required>
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium text-muted small">Price <span class="text-danger">*</span></label>
+                                <input type="number" step="0.01" min="0" class="form-control shadow-none" id="productPrice" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium text-muted small">Stock Qty <span class="text-danger">*</span></label>
+                                <input type="number" min="0" class="form-control shadow-none" id="productQuantity" required>
+                            </div>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-3 fw-medium">Save Product</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Modal -->
+    <div class="modal fade" id="categoryModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header border-bottom-0 pb-0 pt-4 px-4">
+                    <h5 class="modal-title fw-bold" id="categoryModalLabel">Add Category</h5>
+                    <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="categoryForm">
+                        <input type="hidden" id="categoryId">
+                        <div class="mb-3">
+                            <label class="form-label fw-medium text-muted small">Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control shadow-none" id="categoryName" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-medium text-muted small">Description</label>
+                            <input type="text" class="form-control shadow-none" id="categoryDesc">
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary rounded-3 fw-medium">Save Category</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Modal -->
+    <div class="modal fade" id="orderModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header border-bottom-0 pb-0 pt-4 px-4">
+                    <h5 class="modal-title fw-bold" id="orderModalLabel">Add Order</h5>
+                    <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="orderForm">
+                        <input type="hidden" id="orderId">
+                        <div class="mb-3">
+                            <label class="form-label fw-medium text-muted small">Customer Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control shadow-none" id="orderCustomer" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium text-muted small">Product <span class="text-danger">*</span></label>
+                            <select class="form-select shadow-none" id="orderProduct" required>
+                                <!-- Populated dynamically via JS -->
+                            </select>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium text-muted small">Quantity <span class="text-danger">*</span></label>
+                                <input type="number" min="1" class="form-control shadow-none" id="orderQuantity" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium text-muted small">Total Amount</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted border-end-0" id="currencySymbol">$</span>
+                                    <input type="number" step="0.01" class="form-control shadow-none border-start-0 bg-light" id="orderAmount" readonly>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-medium text-muted small">Status <span class="text-danger">*</span></label>
+                            <select class="form-select shadow-none" id="orderStatus" required>
+                                <option value="Pending">Pending</option>
+                                <option value="Shipped">Shipped</option>
+                                <option value="Delivered">Delivered</option>
+                            </select>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary rounded-3 fw-medium">Save Order</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Purchase Modal -->
+    <div class="modal fade" id="purchaseModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="purchaseModalLabel">Add Purchase</h5>
+                    <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="purchaseForm">
+                        <input type="hidden" id="purchaseId">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small fw-semibold">Supplier Name</label>
+                            <input type="text" class="form-control shadow-none" id="purchaseSupplier" required placeholder="Enter supplier name">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small fw-semibold">Product</label>
+                            <select class="form-select shadow-none" id="purchaseProduct" required>
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-muted small fw-semibold">Quantity Bought</label>
+                                <input type="number" class="form-control shadow-none" id="purchaseQuantity" required min="1" placeholder="0">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-muted small fw-semibold">Total Cost</label>
+                                <input type="number" class="form-control shadow-none" id="purchaseAmount" required min="0" step="0.01" placeholder="0.00">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn btn-light text-dark" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" form="purchaseForm" class="btn btn-primary px-4">Save Purchase</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Modal -->
+    <div class="modal fade" id="userModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header border-bottom-0 pb-0 pt-4 px-4">
+                    <h5 class="modal-title fw-bold" id="userModalLabel">Add User</h5>
+                    <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="userForm">
+                        <input type="hidden" id="userId">
+                        <div class="mb-3">
+                            <label class="form-label fw-medium text-muted small">Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control shadow-none" id="userName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium text-muted small">Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control shadow-none" id="userEmail" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-medium text-muted small">Role <span class="text-danger">*</span></label>
+                            <select class="form-select shadow-none" id="userRole" required>
+                                <option value="Staff">Staff</option>
+                                <option value="Admin">Admin</option>
+                            </select>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary rounded-3 fw-medium">Save User</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Print Invoice Area (Hidden on screen via CSS) -->
+    <div id="invoicePrintArea"></div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="app.js"></script>
+</body>
+</html>
